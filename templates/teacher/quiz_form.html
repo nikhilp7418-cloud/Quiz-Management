@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit Quiz{% else %}Create Quiz{% endif %} — QuizFlow{% endblock %}
+{% block page_title %}{% if mode == 'edit' %}Edit Quiz{% else %}Create New Quiz{% endif %}{% endblock %}
+{% block page_subtitle %}Configure quiz details, duration, and 4-option multiple-choice questions{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('teacher.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+{% endblock %}
+
+{% block content %}
+<form
+  id="quizBuilderForm"
+  method="POST"
+  action="{% if mode == 'edit' %}{{ url_for('teacher.edit_quiz', quiz_id=quiz.id) }}{% else %}{{ url_for('teacher.create_quiz') }}{% endif %}"
+>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+  <input type="hidden" name="questions_json" id="questionsJsonInput" value='{{ questions_data|tojson }}' />
+
+  <div class="card mb-24">
+    <div class="card-header">
+      <h2 class="card-title">Quiz Settings</h2>
+    </div>
+    <div class="card-body">
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label" for="quizTitle">Quiz Title *</label>
+          <input
+            type="text"
+            id="quizTitle"
+            name="title"
+            class="form-control"
+            value="{{ quiz.title }}"
+            placeholder="e.g., Data Structures Midterm Quiz"
+            minlength="3"
+            maxlength="150"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="quizDuration">Duration (Minutes) *</label>
+          <input
+            type="number"
+            id="quizDuration"
+            name="duration_minutes"
+            class="form-control"
+            value="{{ quiz.duration_minutes }}"
+            min="1"
+            max="180"
+            required
+          />
+          <div class="form-hint">Students will see a live countdown timer (1–180 minutes).</div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="form-label" for="quizDescription">Quiz Description *</label>
+        <textarea
+          id="quizDescription"
+          name="description"
+          class="form-control"
+          placeholder="Describe the topics covered and any instructions for students..."
+          minlength="5"
+          maxlength="1000"
+          required
+        >{{ quiz.description }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mb-24">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Multiple-Choice Questions</h2>
+        <div style="font-size:12.5px; color:#64748b;">Each question has 4 options. Select the radio button next to the correct answer.</div>
+      </div>
+      <button type="button" id="addQuestionBtn" class="btn btn-outline-primary btn-sm">
+        + Add Question
+      </button>
+    </div>
+    <div class="card-body">
+      <div id="questionsContainer"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:16px; padding-top:16px; border-top:1px solid #e2e8f0;">
+        <a href="{{ url_for('teacher.dashboard') }}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-primary btn-lg">
+          {% if mode == 'edit' %}Save Quiz Changes{% else %}Publish Quiz{% endif %}
+        </button>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/quiz_builder.js') }}"></script>
+{% endblock %}

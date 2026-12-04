@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}All Student Results — QuizFlow{% endblock %}
+{% block page_title %}Student Scores &amp; Participation{% endblock %}
+{% block page_subtitle %}Filter and review student submissions across all your quizzes{% endblock %}
+
+{% block content %}
+<div class="card mb-24">
+  <div class="card-body" style="padding:16px 20px;">
+    <form method="GET" action="{{ url_for('teacher.all_results') }}" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+      <label for="quizFilter" class="form-label" style="margin:0;">Filter by Quiz:</label>
+      <select id="quizFilter" name="quiz_id" class="form-control" style="max-width:340px;" onchange="this.form.submit()">
+        <option value="">All Quizzes</option>
+        {% for q in quizzes %}
+        <option value="{{ q.id }}" {% if selected_quiz_id == q.id %}selected{% endif %}>{{ q.title }}</option>
+        {% endfor %}
+      </select>
+      {% if selected_quiz_id %}
+      <a href="{{ url_for('teacher.all_results') }}" class="btn btn-secondary btn-sm">Clear Filter</a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Completed Submissions ({{ results|length }})</h2>
+  </div>
+  {% if results %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th>Quiz Name</th>
+          <th>Correct / Incorrect</th>
+          <th>Total Marks</th>
+          <th>Percentage</th>
+          <th>Completion Date</th>
+          <th>Inspect</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+        <tr>
+          <td>
+            <div style="font-weight:700;">{{ r.student_name }}</div>
+            <div style="font-size:12px; color:#64748b;">{{ r.student_email }}</div>
+          </td>
+          <td>{{ r.quiz_title }}</td>
+          <td>
+            <span class="badge badge-success">{{ r.correct_answers }} Correct</span>
+            <span class="badge badge-danger">{{ r.incorrect_answers }} Wrong</span>
+          </td>
+          <td><strong>{{ r.obtained_marks }}</strong> / {{ r.total_marks }}</td>
+          <td>
+            <span class="badge {% if r.percentage >= 75 %}badge-success{% elif r.percentage >= 50 %}badge-warning{% else %}badge-danger{% endif %}">
+              {{ r.percentage }}%
+            </span>
+          </td>
+          <td style="font-size:13px; color:#475569;">{{ r.completed_at|format_dt }}</td>
+          <td>
+            <a href="{{ url_for('teacher.view_student_result', result_id=r.id) }}" class="btn btn-outline-primary btn-sm">View Result</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    No student results match your selection.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

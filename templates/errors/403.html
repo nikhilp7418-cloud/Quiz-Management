@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Access Denied (403) — QuizFlow{% endblock %}
+{% block page_title %}Access Denied{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body empty-state">
+    <h2 style="margin-top:0; color:#dc2626;">403 — Access Forbidden</h2>
+    <p>You do not have permission to view or perform this action.</p>
+    <a href="{{ url_for('auth.index') }}" class="btn btn-primary">Return to My Dashboard</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block auth_content %}
+<div class="auth-page">
+  <div class="card" style="max-width:460px; width:100%;">
+    <div class="card-body empty-state">
+      <h2 style="margin-top:0; color:#dc2626;">403 — Access Forbidden</h2>
+      <p>Your request could not be authorized. Please sign in and try again.</p>
+      <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Go to Sign In</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

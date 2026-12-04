@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Sign In — QuizFlow{% endblock %}
+
+{% block auth_content %}
+<div class="auth-page">
+  <div class="auth-container">
+    <div class="auth-hero">
+      <div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="brand-logo">Q</div>
+          <span style="font-size:19px; font-weight:700;">QuizFlow</span>
+        </div>
+        <h1>Smart Assessment &amp; Quiz Management</h1>
+        <p>Create timed quizzes, automate grading, and analyze student performance with real-time dashboards.</p>
+      </div>
+
+      <div class="demo-box">
+        <div class="demo-box-title">Demo Login Credentials</div>
+        <div class="demo-cred">
+          <div>
+            <strong>Teacher:</strong> teacher@quizflow.edu<br />
+            <span style="color:#cbd5e1;">Pass: Teacher@123</span>
+          </div>
+          <button type="button" class="demo-fill-btn" onclick="fillDemo('teacher@quizflow.edu', 'Teacher@123')">Use</button>
+        </div>
+        <div class="demo-cred">
+          <div>
+            <strong>Student:</strong> alex@student.edu<br />
+            <span style="color:#cbd5e1;">Pass: Student@123</span>
+          </div>
+          <button type="button" class="demo-fill-btn" onclick="fillDemo('alex@student.edu', 'Student@123')">Use</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-form-panel">
+      <h2>Welcome Back</h2>
+      <p class="auth-subtitle">Sign in to access your Teacher or Student dashboard.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+          <div class="alert alert-{{ category }}" role="alert">
+            <span>{{ message }}</span>
+            <button type="button" class="alert-close" aria-label="Close">&times;</button>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="next" value="{{ request.args.get('next', '') }}" />
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-control"
+            value="{{ email|default('') }}"
+            placeholder="you@school.edu"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="form-control"
+            placeholder="Enter your password"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:6px;">
+          Sign In
+        </button>
+      </form>
+
+      <p style="text-align:center; margin-top:22px; font-size:14px; color:#64748b;">
+        Don&apos;t have an account?
+        <a href="{{ url_for('auth.register') }}" style="font-weight:600;">Create an account</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function fillDemo(email, password) {
+  document.getElementById("email").value = email;
+  document.getElementById("password").value = password;
+}
+</script>
+{% endblock %}

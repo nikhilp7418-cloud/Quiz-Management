@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }} Results — QuizFlow{% endblock %}
+{% block page_title %}Quiz Results: {{ quiz.title }}{% endblock %}
+{% block page_subtitle %}{{ question_count }} questions &bull; {{ quiz.duration_minutes }} minutes duration{% endblock %}
+
+{% block topbar_actions %}
+<div class="action-group">
+  <a href="{{ url_for('teacher.edit_quiz', quiz_id=quiz.id) }}" class="btn btn-secondary">Edit Quiz</a>
+  <a href="{{ url_for('teacher.dashboard') }}" class="btn btn-primary">Dashboard</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Participants</div>
+      <div class="stat-value">{{ results|length }}</div>
+    </div>
+    <div class="stat-icon purple">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Average Score</div>
+      <div class="stat-value">{{ avg_score }}%</div>
+    </div>
+    <div class="stat-icon blue">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Highest Score</div>
+      <div class="stat-value">{{ highest_score }}%</div>
+    </div>
+    <div class="stat-icon green">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Lowest Score</div>
+      <div class="stat-value">{{ lowest_score }}%</div>
+    </div>
+    <div class="stat-icon amber">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2 mb-24">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Student Scores (%)</h2>
+    </div>
+    <div class="card-body">
+      <div class="chart-box">
+        <canvas id="quizStudentScoresChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Score Distribution</h2>
+    </div>
+    <div class="card-body">
+      <div class="chart-box">
+        <canvas id="quizDistributionChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Student Participation &amp; Scores</h2>
+  </div>
+  {% if results %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th>Correct / Total</th>
+          <th>Marks</th>
+          <th>Percentage</th>
+          <th>Completion Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+        <tr>
+          <td>
+            <div style="font-weight:700;">{{ r.student_name }}</div>
+            <div style="font-size:12px; color:#64748b;">{{ r.student_email }}</div>
+          </td>
+          <td>{{ r.correct_answers }} / {{ r.total_questions }}</td>
+          <td><strong>{{ r.obtained_marks }}</strong> / {{ r.total_marks }}</td>
+          <td>
+            <span class="badge {% if r.percentage >= 75 %}badge-success{% elif r.percentage >= 50 %}badge-warning{% else %}badge-danger{% endif %}">
+              {{ r.percentage }}%
+            </span>
+          </td>
+          <td style="font-size:13px; color:#475569;">{{ r.completed_at|format_dt }}</td>
+          <td>
+            <a href="{{ url_for('teacher.view_student_result', result_id=r.id) }}" class="btn btn-outline-primary btn-sm">View Breakdown</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    No students have completed this quiz yet.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const data = {{ chart_data|tojson }};
+  function drawCharts() {
+    QuizCharts.renderBarChart("quizStudentScoresChart", {
+      labels: data.student_names,
+      values: data.scores,
+      unit: "%",
+      maxVal: 100
+    });
+    QuizCharts.renderDoughnutChart("quizDistributionChart", {
+      labels: ["Below 50%", "50–74%", "75–89%", "90–100%"],
+      values: data.buckets,
+      colors: ["#dc2626", "#d97706", "#1e3a8a", "#059669"]
+    });
+  }
+  drawCharts();
+  window.addEventListener("resize", drawCharts);
+});
+</script>
+{% endblock %}

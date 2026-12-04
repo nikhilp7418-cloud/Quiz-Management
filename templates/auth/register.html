@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Register — QuizFlow{% endblock %}
+
+{% block auth_content %}
+<div class="auth-page">
+  <div class="auth-container">
+    <div class="auth-hero">
+      <div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="brand-logo">Q</div>
+          <span style="font-size:19px; font-weight:700;">QuizFlow</span>
+        </div>
+        <h1>Join the QuizFlow Learning Platform</h1>
+        <p>Register as a Teacher to build and evaluate quizzes, or as a Student to take timed assessments and track your scores.</p>
+      </div>
+
+      <div class="demo-box">
+        <div class="demo-box-title">Platform Highlights</div>
+        <div style="color:#e2e8f0; line-height:1.7;">
+          &bull; Timed multiple-choice assessments<br />
+          &bull; Instant automated evaluation &amp; feedback<br />
+          &bull; Interactive analytics &amp; score history
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-form-panel">
+      <h2>Create Account</h2>
+      <p class="auth-subtitle">Choose your role and complete your profile details.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+          <div class="alert alert-{{ category }}" role="alert">
+            <span>{{ message }}</span>
+            <button type="button" class="alert-close" aria-label="Close">&times;</button>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('auth.register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <div class="form-group">
+          <label class="form-label">I am registering as a:</label>
+          <div class="role-selector">
+            <div class="role-option">
+              <input type="radio" id="roleStudent" name="role" value="student" {% if role != 'teacher' %}checked{% endif %} />
+              <label for="roleStudent">Student</label>
+            </div>
+            <div class="role-option">
+              <input type="radio" id="roleTeacher" name="role" value="teacher" {% if role == 'teacher' %}checked{% endif %} />
+              <label for="roleTeacher">Teacher</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="full_name">Full Name</label>
+          <input
+            type="text"
+            id="full_name"
+            name="full_name"
+            class="form-control"
+            value="{{ full_name|default('') }}"
+            placeholder="e.g., Jordan Taylor"
+            minlength="2"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-control"
+            value="{{ email|default('') }}"
+            placeholder="you@school.edu"
+            required
+          />
+        </div>
+
+        <div class="grid-2" style="gap:12px;">
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="form-control"
+              placeholder="Min. 6 characters"
+              minlength="6"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="confirm_password">Confirm Password</label>
+            <input
+              type="password"
+              id="confirm_password"
+              name="confirm_password"
+              class="form-control"
+              placeholder="Repeat password"
+              minlength="6"
+              required
+            />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:6px;">
+          Create Account
+        </button>
+      </form>
+
+      <p style="text-align:center; margin-top:20px; font-size:14px; color:#64748b;">
+        Already registered?
+        <a href="{{ url_for('auth.login') }}" style="font-weight:600;">Sign in here</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

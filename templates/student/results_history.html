@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}My Results History — QuizFlow{% endblock %}
+{% block page_title %}My Quiz Results{% endblock %}
+{% block page_subtitle %}Review all completed quizzes and track your performance over time{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('student.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+{% endblock %}
+
+{% block content %}
+<div class="card mb-24">
+  <div class="card-header">
+    <h2 class="card-title">Score Progression (%)</h2>
+  </div>
+  <div class="card-body">
+    <div class="chart-box">
+      <canvas id="historyLineChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Completed Quizzes ({{ results|length }})</h2>
+  </div>
+  {% if results %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Quiz Name</th>
+          <th>Total Questions</th>
+          <th>Correct</th>
+          <th>Incorrect</th>
+          <th>Total Marks</th>
+          <th>Percentage</th>
+          <th>Completion Date</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+        <tr>
+          <td style="font-weight:700;">{{ r.quiz_title }}</td>
+          <td>{{ r.total_questions }}</td>
+          <td><span class="badge badge-success">{{ r.correct_answers }}</span></td>
+          <td><span class="badge badge-danger">{{ r.incorrect_answers }}</span></td>
+          <td><strong>{{ r.obtained_marks }}</strong> / {{ r.total_marks }}</td>
+          <td>
+            <span class="badge {% if r.percentage >= 75 %}badge-success{% elif r.percentage >= 50 %}badge-warning{% else %}badge-danger{% endif %}">
+              {{ r.percentage }}%
+            </span>
+          </td>
+          <td style="font-size:13px; color:#475569;">{{ r.completed_at|format_dt }}</td>
+          <td>
+            <a href="{{ url_for('student.view_result', result_id=r.id) }}" class="btn btn-outline-primary btn-sm">View Report</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>You have not completed any quizzes yet.</p>
+    <a href="{{ url_for('student.dashboard') }}" class="btn btn-primary">Browse Available Quizzes</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const data = {{ chart_data|tojson }};
+  function drawChart() {
+    QuizCharts.renderLineChart("historyLineChart", {
+      labels: data.labels,
+      values: data.scores,
+      unit: "%"
+    });
+  }
+  drawChart();
+  window.addEventListener("resize", drawChart);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }} — Taking Quiz{% endblock %}
+{% block page_title %}{{ quiz.title }}{% endblock %}
+{% block page_subtitle %}{{ questions|length }} Questions &bull; {{ quiz.duration_minutes }} Minutes{% endblock %}
+
+{% block content %}
+<div class="timer-banner">
+  <div>
+    <div style="font-size:12px; text-transform:uppercase; letter-spacing:0.06em; color:#c4b5fd; font-weight:700;">Live Assessment</div>
+    <div id="answeredCountText" style="font-size:14px; color:#e2e8f0;">0 of {{ questions|length }} answered</div>
+  </div>
+  <div style="display:flex; align-items:center; gap:10px;">
+    <span style="font-size:13px; color:#cbd5e1;">Time Remaining:</span>
+    <div class="timer-clock" id="quizTimerClock">--:--</div>
+  </div>
+</div>
+
+<form
+  id="takeQuizForm"
+  method="POST"
+  action="{{ url_for('student.submit_quiz', quiz_id=quiz.id) }}"
+  data-remaining-seconds="{{ remaining_seconds }}"
+  data-save-url="{{ url_for('student.save_answer', quiz_id=quiz.id) }}"
+  data-csrf-token="{{ csrf_token() }}"
+>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+  <div class="quiz-runner-layout">
+    <div class="card">
+      <div class="card-body">
+        {% for q in questions %}
+        <div class="question-step {% if loop.first %}active{% endif %}" data-step-index="{{ loop.index0 }}">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span class="badge badge-purple">Question {{ loop.index }} of {{ questions|length }}</span>
+            <span class="badge badge-blue">{{ q.marks }} Mark{% if q.marks > 1 %}s{% endif %}</span>
+          </div>
+
+          <h2 style="font-size:18px; margin:0 0 8px; color:#0f172a; line-height:1.45;">
+            {{ q.question_text }}
+          </h2>
+
+          <div class="choice-list">
+            {% set letters = ['A', 'B', 'C', 'D'] %}
+            {% for opt in q.options %}
+            <label class="choice-item {% if q.selected_option_id == opt.id %}selected{% endif %}">
+              <input
+                type="radio"
+                name="question_{{ q.id }}"
+                value="{{ opt.id }}"
+                data-question-id="{{ q.id }}"
+                {% if q.selected_option_id == opt.id %}checked{% endif %}
+              />
+              <span style="font-weight:700; color:#6d28d9;">{{ letters[loop.index0] }}.</span>
+              <span>{{ opt.option_text }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:24px; padding-top:18px; border-top:1px solid #e2e8f0;">
+          <button type="button" id="prevQuestionBtn" class="btn btn-secondary">
+            &larr; Previous
+          </button>
+          <div class="action-group">
+            <button type="button" id="nextQuestionBtn" class="btn btn-outline-primary">
+              Next &rarr;
+            </button>
+            <button type="submit" id="submitQuizBtn" class="btn btn-primary">
+              Submit Quiz
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Question Navigator</h3>
+      </div>
+      <div class="card-body">
+        <div class="question-palette">
+          {% for q in questions %}
+          <button type="button" class="palette-btn {% if q.selected_option_id %}answered{% endif %} {% if loop.first %}current{% endif %}">
+            {{ loop.index }}
+          </button>
+          {% endfor %}
+        </div>
+        <div style="margin-top:16px; font-size:12.5px; color:#64748b; line-height:1.6;">
+          <div><span class="badge badge-purple" style="padding:2px 7px;">Purple</span> Current / Answered</div>
+          <div style="margin-top:6px;">Answers are saved automatically as you navigate. The quiz auto-submits when the timer reaches 00:00.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/quiz_timer.js') }}"></script>
+{% endblock %}

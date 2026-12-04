@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Quiz Result: {{ result.quiz_title }} — QuizFlow{% endblock %}
+{% block page_title %}Results Dashboard{% endblock %}
+{% block page_subtitle %}{{ result.quiz_title }} &bull; Detailed Evaluation Report{% endblock %}
+
+{% block topbar_actions %}
+{% if is_teacher_view %}
+  <a href="{{ url_for('teacher.quiz_results', quiz_id=result.quiz_id) }}" class="btn btn-secondary">Back to Quiz Results</a>
+{% else %}
+  <a href="{{ url_for('student.dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Percentage Score</div>
+      <div class="stat-value" style="color:{% if result.percentage >= 75 %}#059669{% elif result.percentage >= 50 %}#d97706{% else %}#dc2626{% endif %};">
+        {{ result.percentage }}%
+      </div>
+    </div>
+    <div class="stat-icon purple">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Total Marks</div>
+      <div class="stat-value">{{ result.obtained_marks }} / {{ result.total_marks }}</div>
+    </div>
+    <div class="stat-icon blue">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Correct Answers</div>
+      <div class="stat-value" style="color:#059669;">{{ result.correct_answers }} / {{ result.total_questions }}</div>
+    </div>
+    <div class="stat-icon green">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div>
+      <div class="stat-label">Incorrect Answers</div>
+      <div class="stat-value" style="color:#dc2626;">{{ result.incorrect_answers }}</div>
+    </div>
+    <div class="stat-icon amber">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2 mb-24">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Assessment Summary</h2>
+      <span class="badge {% if result.percentage >= 60 %}badge-success{% else %}badge-danger{% endif %}">
+        {% if result.percentage >= 60 %}Passed{% else %}Needs Review{% endif %}
+      </span>
+    </div>
+    <div class="card-body">
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <th style="width:42%; background:transparent; text-transform:none; font-size:13.5px;">Student Name</th>
+            <td style="font-weight:700;">{{ result.student_name }}</td>
+          </tr>
+          <tr>
+            <th style="background:transparent; text-transform:none; font-size:13.5px;">Quiz Name</th>
+            <td style="font-weight:700;">{{ result.quiz_title }}</td>
+          </tr>
+          <tr>
+            <th style="background:transparent; text-transform:none; font-size:13.5px;">Total Questions</th>
+            <td>{{ result.total_questions }}</td>
+          </tr>
+          <tr>
+            <th style="background:transparent; text-transform:none; font-size:13.5px;">Correct Answers</th>
+            <td><span class="badge badge-success">{{ result.correct_answers }}</span></td>
+          </tr>
+          <tr>
+            <th style="background:transparent; text-transform:none; font-size:13.5px;">Incorrect Answers</th>
+            <td><span class="badge badge-danger">{{ result.incorrect_answers }}</span></td>
+          </tr>
+          <tr>
+            <th style="background:transparent; text-transform:none; font-size:13.5px;">Total Marks</th>
+            <td><strong>{{ result.obtained_marks }}</strong> / {{ result.total_marks }}</td>
+          </tr>
+          <tr>
+            <th style="background:transparent; text-transform:none; font-size:13.5px;">Percentage</th>
+            <td><strong>{{ result.percentage }}%</strong></td>
+          </tr>
+          <tr>
+            <th style="background:transparent; text-transform:none; font-size:13.5px;">Completion Date</th>
+            <td>{{ result.completed_at|format_dt }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Answer Breakdown Chart</h2>
+    </div>
+    <div class="card-body">
+      <div class="chart-box">
+        <canvas id="resultBreakdownChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Question-by-Question Review</h2>
+  </div>
+  <div class="card-body">
+    {% set letters = ['A', 'B', 'C', 'D'] %}
+    {% for item in breakdown %}
+    <div class="review-item {% if item.is_correct %}correct{% else %}incorrect{% endif %}">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+        <span class="badge badge-purple">Question {{ loop.index }} ({{ item.marks }} Mark{% if item.marks > 1 %}s{% endif %})</span>
+        {% if item.is_correct %}
+          <span class="badge badge-success">Correct</span>
+        {% elif item.selected_option_id is none %}
+          <span class="badge badge-warning">Unanswered (Incorrect)</span>
+        {% else %}
+          <span class="badge badge-danger">Incorrect</span>
+        {% endif %}
+      </div>
+      <div style="font-weight:700; font-size:15.5px; color:#0f172a; margin-bottom:10px;">
+        {{ item.question_text }}
+      </div>
+
+      {% for opt in item.options %}
+        {% set is_corr = (opt.id == item.correct_option_id) %}
+        {% set is_sel = (opt.id == item.selected_option_id) %}
+        <div class="review-option {% if is_corr %}is-correct-answer{% elif is_sel %}is-wrong-selected{% endif %}">
+          <span><strong>{{ letters[loop.index0] }}.</strong> {{ opt.option_text }}</span>
+          <span>
+            {% if is_corr and is_sel %}
+              Your Answer &bull; Correct
+            {% elif is_corr %}
+              Correct Answer
+            {% elif is_sel %}
+              Your Answer
+            {% endif %}
+          </span>
+        </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  function drawChart() {
+    QuizCharts.renderDoughnutChart("resultBreakdownChart", {
+      labels: ["Correct", "Incorrect"],
+      values: [{{ result.correct_answers }}, {{ result.incorrect_answers }}],
+      colors: ["#059669", "#dc2626"]
+    });
+  }
+  drawChart();
+  window.addEventListener("resize", drawChart);
+});
+</script>
+{% endblock %}
